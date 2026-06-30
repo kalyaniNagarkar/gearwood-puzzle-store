@@ -2,7 +2,7 @@
 
 A full-stack e-commerce web application for an online wooden puzzle retailer, built with Spring Boot MVC. Supports both customer-facing shopping functionality and administrator-only product management, with role-based access control enforced at both the UI and controller levels.
 
-Built for SE 352/452 — Object-Oriented Enterprise Computing · DePaul University, Chicago · 2026.
+Built for SE 452 — Object-Oriented Enterprise Computing · DePaul University, Chicago · 2026.
 
 ## Tech Stack
 
