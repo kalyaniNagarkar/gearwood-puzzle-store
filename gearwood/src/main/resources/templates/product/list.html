@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Products – Gearwood</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container page-top">
+  <div th:replace="~{fragments/navbar :: flash}"></div>
+
+  <div class="product-list-header">
+    <h2>Products <span class="product-count">(<span th:text="${productCount}">0</span>)</span></h2>
+    <div th:if="${isAdmin}">
+      <a th:href="@{/admin/products/new}" class="btn btn-admin">Add Product</a>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <form th:action="@{/products}" method="get" class="filter-bar">
+    <input type="text" name="keyword" placeholder="Search..."
+           th:value="${keyword}" class="filter-input"/>
+    <select name="category" class="filter-input">
+      <option value="">All Categories</option>
+      <option th:each="cat : ${categories}"
+              th:value="${cat}"
+              th:text="${#strings.replace(cat.name(), '_', ' ')}"
+              th:selected="${cat == selectedCategory}"></option>
+    </select>
+    <select name="difficulty" class="filter-input">
+      <option value="">All Difficulties</option>
+      <option th:each="diff : ${difficulties}"
+              th:value="${diff}"
+              th:text="${diff}"
+              th:selected="${diff == selectedDifficulty}"></option>
+    </select>
+    <input type="number" name="minPrice" placeholder="Min Price"
+           step="0.01" min="0" th:value="${minPrice}" class="filter-input"/>
+    <input type="number" name="maxPrice" placeholder="Max Price"
+           step="0.01" min="0" th:value="${maxPrice}" class="filter-input"/>
+    <button type="submit" class="btn btn-primary">Search</button>
+    <a th:href="@{/products}" class="btn btn-outline">Clear</a>
+  </form>
+
+  <div th:if="${products.isEmpty()}" class="no-results">
+    <p>No products match your search. <a th:href="@{/products}">Clear filters</a></p>
+  </div>
+
+  <div class="product-grid">
+    <a th:each="product : ${products}"
+       th:href="@{/products/{id}(id=${product.id})}"
+       class="product-card-link">
+      <div class="product-card" th:classappend="${!product.active} ? 'product-inactive'">
+        <div class="product-card-img">
+          <img th:src="@{/images/product-images/{code}-01.jpg(code=${product.productCode})}"
+               th:alt="${product.name}"
+               onerror="this.src='/images/default.jpg'"/>
+        </div>
+        <div class="product-card-body">
+          <h4 class="product-name" th:text="${product.name}">Name</h4>
+          <div th:if="${isAdmin}">
+            <span th:if="${!product.active}" class="inactive-text">Inactive</span>
+            <span th:if="${product.active}" class="active-text">Active</span>
+          </div>
+          <p class="product-short-desc" th:text="${product.shortDescription}">Description</p>
+          <p><strong>Price:</strong> $<span th:text="${#numbers.formatDecimal(product.price, 1, 2)}"></span></p>
+          <p><strong>Manufacturer:</strong> <span th:text="${product.manufacturer.name}"></span></p>
+          <p><strong>Category:</strong>
+            <span th:text="${#strings.replace(product.category.name(), '_', ' ')}"></span>
+            | <strong>Difficulty:</strong> <span th:text="${product.difficulty}"></span>
+          </p>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>&copy; 2026 Gearwood Puzzle Store</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Gearwood Puzzle Store</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div th:if="${param.logout}" class="alert alert-success" style="margin:0; border-radius:0;">
+  You have been logged out successfully.
+</div>
+
+<div class="hero">
+  <div class="hero-content">
+    <h1>Welcome to Gearwood</h1>
+    <p>Discover premium wooden mechanical puzzles and model kits — crafted for curious minds.</p>
+    <a th:href="@{/products}" class="btn btn-primary btn-lg">Shop Now</a>
+  </div>
+</div>
+
+<section class="home-features">
+  <div class="container">
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">&#9881;</div>
+        <h3>Mechanical Wonders</h3>
+        <p>Precision-engineered puzzles with moving parts, gears, and real mechanical action.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#9741;</div>
+        <h3>Historical Models</h3>
+        <p>Recreate legendary ships, castles, and machines from history's greatest eras.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#9733;</div>
+        <h3>All Skill Levels</h3>
+        <p>From beginner-friendly kits to expert-level builds — there's a puzzle for everyone.</p>
+      </div>
+    </div>
+    <div class="home-cta">
+      <a th:href="@{/products}" class="btn btn-outline">Browse All Products</a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>&copy; 2026 Gearwood Puzzle Store. All rights reserved.</p>
+</footer>
+</body>
+</html>

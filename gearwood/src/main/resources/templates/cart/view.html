@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Cart – Gearwood</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container page-top">
+  <h2>Your Cart</h2>
+  <div th:replace="~{fragments/navbar :: flash}"></div>
+
+  <div th:if="${cartItems.isEmpty()}" class="empty-cart">
+    <p>Your cart is empty. <a th:href="@{/products}">Browse products</a></p>
+  </div>
+
+  <div th:if="${!cartItems.isEmpty()}" class="cart-layout">
+    <div class="cart-items">
+      <div th:each="item : ${cartItems}" class="cart-item">
+        <img th:src="@{/images/product-images/{code}-01.jpg(code=${item.product.productCode})}"
+             th:alt="${item.product.name}"
+             onerror="this.src='/images/default.jpg'"
+             class="cart-item-img"/>
+        <div class="cart-item-info">
+          <a th:href="@{/products/{id}(id=${item.product.id})}"
+             th:text="${item.product.name}" class="cart-item-name"></a>
+          <p><strong>Product Code:</strong> <span th:text="${item.product.productCode}"></span></p>
+          <p><strong>Category:</strong> <span th:text="${#strings.replace(item.product.category.name(), '_', ' ')}"></span></p>
+          <p><strong>Difficulty:</strong> <span th:text="${item.product.difficulty}"></span></p>
+          <p><strong>Unit Price:</strong> $<span th:text="${#numbers.formatDecimal(item.product.price, 1, 2)}"></span></p>
+          <p><strong>Line Total:</strong> $<span th:text="${#numbers.formatDecimal(item.lineTotal, 1, 2)}"></span></p>
+          <div class="cart-item-actions">
+            <form th:action="@{/cart/update}" method="post" class="qty-form">
+              <input type="hidden" name="cartItemId" th:value="${item.id}"/>
+              <label>Quantity</label>
+              <input type="number" name="quantity" th:value="${item.quantity}" min="1" class="qty-input-sm"/>
+              <button type="submit" class="btn btn-sm btn-outline">Update</button>
+            </form>
+            <form th:action="@{/cart/remove}" method="post" style="display:inline;">
+              <input type="hidden" name="cartItemId" th:value="${item.id}"/>
+              <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+            </form>
+          </div>
+          <a th:href="@{/products/{id}(id=${item.product.id})}" class="view-product-link">View Product</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="order-summary">
+      <h3>Order Summary</h3>
+      <div class="summary-items">
+        <div th:each="item : ${cartItems}" class="summary-item-row">
+          <span th:text="${item.product.name} + ' (' + ${item.quantity} + ')'"></span>
+          <span th:text="'$' + ${#numbers.formatDecimal(item.lineTotal, 1, 2)}"></span>
+        </div>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span th:text="'$' + ${#numbers.formatDecimal(subtotal, 1, 2)}"></span>
+      </div>
+      <div class="summary-row">
+        <span>Estimated Shipping</span>
+        <span th:if="${!freeShipping}" th:text="'$' + ${#numbers.formatDecimal(shipping, 1, 2)}"></span>
+        <span th:if="${freeShipping}">$0.00</span>
+      </div>
+      <div th:if="${freeShipping}" class="free-shipping-note">
+        Free shipping on orders of $75.00 or more.
+      </div>
+      <div th:if="${!freeShipping}" class="free-shipping-note">
+        Free shipping on orders of $75.00 or more.
+      </div>
+      <div class="summary-row">
+        <span>Estimated Tax</span>
+        <span th:text="'$' + ${#numbers.formatDecimal(tax, 1, 2)}"></span>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-row summary-total">
+        <strong>Estimated Total</strong>
+        <strong th:text="'$' + ${#numbers.formatDecimal(total, 1, 2)}"></strong>
+      </div>
+      <a th:href="@{/products}" class="btn btn-outline btn-block mt-sm">Continue Shopping</a>
+      <a th:href="@{/checkout}" class="btn btn-primary btn-block mt-sm">Proceed to Checkout</a>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>&copy; 2026 Gearwood Puzzle Store</p>
+</footer>
+</body>
+</html>

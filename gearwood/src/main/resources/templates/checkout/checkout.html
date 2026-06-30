@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Checkout – Gearwood</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container page-top">
+  <h2>Checkout</h2>
+
+  <div th:if="${checkoutError}" class="alert alert-error" th:text="${checkoutError}"></div>
+
+  <div class="checkout-layout">
+    <form th:action="@{/checkout}" method="post" th:object="${checkoutForm}" class="checkout-form">
+
+      <div class="checkout-section">
+        <h3>Shipping Information</h3>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" th:field="*{shippingName}" class="form-control"
+                 th:classappend="${#fields.hasErrors('shippingName')} ? 'is-invalid'"/>
+          <div class="field-error" th:if="${#fields.hasErrors('shippingName')}" th:errors="*{shippingName}"></div>
+        </div>
+        <div class="form-group">
+          <label>Street Address</label>
+          <input type="text" th:field="*{shippingAddress}" class="form-control"
+                 th:classappend="${#fields.hasErrors('shippingAddress')} ? 'is-invalid'"/>
+          <div class="field-error" th:if="${#fields.hasErrors('shippingAddress')}" th:errors="*{shippingAddress}"></div>
+        </div>
+        <div class="form-group">
+          <label>Address Line 2 <small>(optional)</small></label>
+          <input type="text" th:field="*{shippingAddress2}" class="form-control"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label>City</label>
+            <input type="text" th:field="*{shippingCity}" class="form-control"
+                   th:classappend="${#fields.hasErrors('shippingCity')} ? 'is-invalid'"/>
+            <div class="field-error" th:if="${#fields.hasErrors('shippingCity')}" th:errors="*{shippingCity}"></div>
+          </div>
+          <div class="form-group flex-1">
+            <label>State</label>
+            <input type="text" th:field="*{shippingState}" class="form-control" maxlength="2"
+                   th:classappend="${#fields.hasErrors('shippingState')} ? 'is-invalid'"/>
+            <div class="field-error" th:if="${#fields.hasErrors('shippingState')}" th:errors="*{shippingState}"></div>
+          </div>
+          <div class="form-group flex-1">
+            <label>ZIP</label>
+            <input type="text" th:field="*{shippingZip}" class="form-control" maxlength="10"
+                   th:classappend="${#fields.hasErrors('shippingZip')} ? 'is-invalid'"/>
+            <div class="field-error" th:if="${#fields.hasErrors('shippingZip')}" th:errors="*{shippingZip}"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="checkout-section">
+        <h3>Payment Information</h3>
+        <div class="form-group">
+          <label>Cardholder Name</label>
+          <input type="text" th:field="*{cardholderName}" class="form-control"
+                 th:classappend="${#fields.hasErrors('cardholderName')} ? 'is-invalid'"/>
+          <div class="field-error" th:if="${#fields.hasErrors('cardholderName')}" th:errors="*{cardholderName}"></div>
+        </div>
+        <div class="form-group">
+          <label>Card Number</label>
+          <input type="text" th:field="*{cardNumber}" class="form-control" maxlength="19" placeholder="XXXX XXXX XXXX XXXX"
+                 th:classappend="${#fields.hasErrors('cardNumber')} ? 'is-invalid'"/>
+          <div class="field-error" th:if="${#fields.hasErrors('cardNumber')}" th:errors="*{cardNumber}"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>Exp. Month (MM)</label>
+            <input type="text" th:field="*{expirationMonth}" class="form-control" maxlength="2" placeholder="MM"
+                   th:classappend="${#fields.hasErrors('expirationMonth')} ? 'is-invalid'"/>
+            <div class="field-error" th:if="${#fields.hasErrors('expirationMonth')}" th:errors="*{expirationMonth}"></div>
+          </div>
+          <div class="form-group flex-1">
+            <label>Exp. Year (YYYY)</label>
+            <input type="text" th:field="*{expirationYear}" class="form-control" maxlength="4" placeholder="YYYY"
+                   th:classappend="${#fields.hasErrors('expirationYear')} ? 'is-invalid'"/>
+            <div class="field-error" th:if="${#fields.hasErrors('expirationYear')}" th:errors="*{expirationYear}"></div>
+          </div>
+          <div class="form-group flex-1">
+            <label>CVV</label>
+            <input type="text" th:field="*{cvv}" class="form-control" maxlength="4" placeholder="XXX"
+                   th:classappend="${#fields.hasErrors('cvv')} ? 'is-invalid'"/>
+            <div class="field-error" th:if="${#fields.hasErrors('cvv')}" th:errors="*{cvv}"></div>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block">Place Order</button>
+    </form>
+
+    <!-- Order Summary Sidebar -->
+    <div class="checkout-summary">
+      <h3>Order Summary</h3>
+      <div th:each="item : ${cartItems}" class="checkout-item">
+        <span th:text="${item.product.name}"></span>
+        <span>x<span th:text="${item.quantity}"></span></span>
+        <span th:text="'$' + ${#numbers.formatDecimal(item.lineTotal, 1, 2)}"></span>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-row"><span>Subtotal</span><span th:text="'$' + ${#numbers.formatDecimal(subtotal, 1, 2)}"></span></div>
+      <div class="summary-row"><span>Tax (8.25%)</span><span th:text="'$' + ${#numbers.formatDecimal(tax, 1, 2)}"></span></div>
+      <div class="summary-row">
+        <span>Shipping</span>
+        <span th:if="${!freeShipping}" th:text="'$' + ${#numbers.formatDecimal(shipping, 1, 2)}"></span>
+        <span th:if="${freeShipping}" class="free-shipping">FREE</span>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-row summary-total">
+        <strong>Total</strong>
+        <strong th:text="'$' + ${#numbers.formatDecimal(total, 1, 2)}"></strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>&copy; 2026 Gearwood Puzzle Store</p>
+</footer>
+</body>
+</html>

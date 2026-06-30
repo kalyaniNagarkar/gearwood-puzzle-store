@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title th:text="${product.name} + ' – Gearwood'">Product – Gearwood</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container page-top">
+  <div th:replace="~{fragments/navbar :: flash}"></div>
+
+  <nav class="breadcrumb">
+    <a th:href="@{/products}">← Back to Products</a>
+  </nav>
+
+  <div class="product-detail-card">
+    <div class="product-detail-layout">
+
+      <!-- Image Gallery -->
+      <div class="product-gallery">
+        <div class="primary-image-wrap">
+          <img id="primaryImage"
+               th:src="@{/images/product-images/{code}-01.jpg(code=${product.productCode})}"
+               th:alt="${product.name}"
+               onerror="this.src='/images/default.jpg'"
+               class="primary-image"/>
+        </div>
+        <div class="thumbnail-strip" id="thumbnailStrip">
+          <img th:each="img : ${images}"
+               th:src="${img}"
+               th:alt="${product.name}"
+               class="thumbnail"
+               onerror="this.style.display='none'"
+               onclick="selectImage(this)"/>
+        </div>
+      </div>
+
+      <!-- Product Info -->
+      <div class="product-info">
+        <h1 th:text="${product.name}">Product Name</h1>
+        <p th:text="${product.shortDescription}"></p>
+
+        <p><strong>Price:</strong>
+          <span class="product-detail-price" th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 2)}"></span>
+        </p>
+        <p><strong>Manufacturer:</strong> <span th:text="${product.manufacturer.name}"></span></p>
+        <p><strong>Pieces:</strong> <span th:text="${product.numberOfPieces}"></span></p>
+        <p><strong>Difficulty:</strong> <span th:text="${product.difficulty}"></span></p>
+        <p><strong>Category:</strong> <span th:text="${#strings.replace(product.category.name(), '_', ' ')}"></span></p>
+
+        <!-- Admin Controls -->
+        <div th:if="${isAdmin}" class="admin-controls">
+          <a th:href="@{/admin/products/{id}/edit(id=${product.id})}"
+             class="btn btn-sm btn-admin">Edit Product</a>
+          <form th:if="${product.active}"
+                th:action="@{/admin/products/{id}/deactivate(id=${product.id})}"
+                method="post" style="display:inline">
+            <button type="submit" class="btn btn-sm btn-warning">Deactivate Product</button>
+          </form>
+          <form th:if="${!product.active}"
+                th:action="@{/admin/products/{id}/activate(id=${product.id})}"
+                method="post" style="display:inline">
+            <button type="submit" class="btn btn-sm btn-success">Activate Product</button>
+          </form>
+          <span th:if="${!product.active}" class="inactive-label">INACTIVE</span>
+          <form th:action="@{/admin/products/{id}/delete(id=${product.id})}"
+                method="post" style="display:inline"
+                onsubmit="return confirm('Delete this product? If it has orders or cart items it will be deactivated instead.')">
+            <button type="submit" class="btn btn-sm btn-danger">Delete Product</button>
+          </form>
+        </div>
+
+        <!-- Cart Section -->
+        <div class="cart-section">
+          <div class="add-to-cart-box">
+            <h4>Add to Cart</h4>
+
+            <!-- Unauthenticated -->
+            <div th:if="${!#authorization.expression('isAuthenticated()')}">
+              <p>Please log in to add this item to your cart.</p>
+              <div class="qty-row">
+                <label>Quantity:</label>
+                <input type="number" value="1" min="1" class="qty-input" disabled/>
+              </div>
+              <a th:href="@{/login}" class="btn btn-primary">Login to Add</a>
+            </div>
+
+            <!-- Authenticated -->
+            <div th:if="${#authorization.expression('isAuthenticated()')}">
+              <div th:if="${product.active}">
+                <form th:action="@{/cart/add}" method="post" class="add-to-cart-form">
+                  <input type="hidden" name="productId" th:value="${product.id}"/>
+                  <div class="qty-row">
+                    <label>Quantity:</label>
+                    <input type="number" name="quantity" value="1" min="1" class="qty-input"/>
+                  </div>
+                  <button type="submit" class="btn btn-primary">Add to Cart</button>
+                </form>
+              </div>
+              <div th:if="${!product.active}" class="unavailable-msg">
+                <p>This product is currently unavailable.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Long Description -->
+        <div class="product-long-desc">
+          <h4>Details</h4>
+          <p th:text="${product.longDescription}"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>&copy; 2026 Gearwood Puzzle Store</p>
+</footer>
+
+<script>
+  function selectImage(thumb) {
+    document.getElementById('primaryImage').src = thumb.src;
+    document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('selected'));
+    thumb.classList.add('selected');
+  }
+  window.addEventListener('load', function() {
+    var thumbs = document.querySelectorAll('.thumbnail');
+    if (thumbs.length > 0) thumbs[0].classList.add('selected');
+  });
+</script>
+</body>
+</html>

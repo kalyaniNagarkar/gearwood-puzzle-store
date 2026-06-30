@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Order Details – Gearwood</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container page-top">
+  <nav class="breadcrumb">
+    <a th:href="@{/account}">← Back to Account</a>
+  </nav>
+  <h2>Order Details</h2>
+
+  <div class="order-detail-layout">
+    <div class="order-meta-card">
+      <h3>Order Information</h3>
+      <p><strong>Order #:</strong> <span th:text="${order.orderNumber}"></span></p>
+      <p><strong>Date:</strong> <span th:text="${#temporals.format(order.orderDateTime, 'MMM d, yyyy h:mm a')}"></span></p>
+      <p><strong>Status:</strong> <span th:text="${order.status}"></span></p>
+      <p><strong>Transaction ID:</strong> <span th:text="${order.transactionId}"></span></p>
+      <p><strong>Total:</strong> $<span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)}"></span></p>
+    </div>
+
+    <div class="order-shipping-card">
+      <h3>Shipping Information</h3>
+      <p th:text="${order.shippingName}"></p>
+      <p th:text="${order.shippingAddress}"></p>
+      <p th:if="${order.shippingAddress2}" th:text="${order.shippingAddress2}"></p>
+      <p th:text="${order.shippingCity + ', ' + order.shippingState + ' ' + order.shippingZip}"></p>
+    </div>
+  </div>
+
+  <div class="order-items-section">
+    <h3>Items</h3>
+    <div th:each="item : ${order.items}" class="order-item-row">
+      <img th:src="@{/images/product-images/{code}-01.jpg(code=${item.product.productCode})}"
+           th:alt="${item.productNameAtPurchase}"
+           onerror="this.src='/images/default.jpg'"
+           class="order-item-img"/>
+      <div class="order-item-info">
+        <p class="order-item-name" th:text="${item.productNameAtPurchase}"></p>
+        <p>Quantity: <span th:text="${item.quantity}"></span></p>
+        <p>Unit Price: $<span th:text="${#numbers.formatDecimal(item.unitPriceAtPurchase, 1, 2)}"></span></p>
+      </div>
+      <div class="order-item-total">
+        $<span th:text="${#numbers.formatDecimal(item.lineTotal, 1, 2)}"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>&copy; 2026 Gearwood Puzzle Store</p>
+</footer>
+</body>
+</html>

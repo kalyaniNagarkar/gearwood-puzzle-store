@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Order Confirmed – Gearwood</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container page-top">
+  <div class="success-card">
+    <div class="success-icon">&#10003;</div>
+    <h2>Order Confirmed!</h2>
+    <p>Thank you for your purchase. Your order has been placed successfully.</p>
+
+    <div class="order-number-box">
+      <p class="order-number-label">Order Number</p>
+      <p class="order-number-value" th:text="${orderNumber}">GW-XXXXXXXX</p>
+    </div>
+
+    <p>A confirmation of your order details is available in your account.</p>
+
+    <div class="success-actions">
+      <a th:href="@{/products}" class="btn btn-primary">Continue Shopping</a>
+      <a th:href="@{/account/orders}" class="btn btn-outline">View Order History</a>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>&copy; 2026 Gearwood Puzzle Store</p>
+</footer>
+</body>
+</html>

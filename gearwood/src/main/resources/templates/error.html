@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Error – Gearwood</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div style="max-width:500px; margin:4rem auto; text-align:center; font-family:sans-serif;">
+    <h2>Something went wrong</h2>
+    <p th:text="${status}"></p>
+    <p th:text="${error}"></p>
+    <p th:text="${message}"></p>
+    <a href="/">Go Home</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Product Form – Gearwood</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container page-top">
+  <nav class="breadcrumb">
+    <a th:href="@{/products}">← Back to Products</a>
+  </nav>
+
+  <div class="form-card">
+    <h2 th:if="${product != null}">Edit Product</h2>
+    <h2 th:if="${product == null}">Create Product</h2>
+
+    <form th:action="${formAction}" method="post" th:object="${productForm}">
+
+      <div class="form-row">
+        <div class="form-group flex-1">
+          <label>Product Code</label>
+          <input type="text" th:field="*{productCode}" class="form-control"
+                 th:readonly="${product != null}"
+                 th:classappend="${#fields.hasErrors('productCode')} ? 'is-invalid'"/>
+          <div class="field-error" th:if="${#fields.hasErrors('productCode')}" th:errors="*{productCode}"></div>
+        </div>
+        <div class="form-group flex-1">
+          <label>Name</label>
+          <input type="text" th:field="*{name}" class="form-control"
+                 th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"/>
+          <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group flex-1">
+          <label>Manufacturer</label>
+          <select th:field="*{manufacturerId}" class="form-control"
+                  th:classappend="${#fields.hasErrors('manufacturerId')} ? 'is-invalid'">
+            <option value="">-- Select Manufacturer --</option>
+            <option th:each="m : ${manufacturers}" th:value="${m.id}" th:text="${m.name}"></option>
+          </select>
+          <div class="field-error" th:if="${#fields.hasErrors('manufacturerId')}" th:errors="*{manufacturerId}"></div>
+        </div>
+        <div class="form-group flex-1">
+          <label>Pieces</label>
+          <input type="number" th:field="*{numberOfPieces}" class="form-control" min="1"
+                 th:classappend="${#fields.hasErrors('numberOfPieces')} ? 'is-invalid'"/>
+          <div class="field-error" th:if="${#fields.hasErrors('numberOfPieces')}" th:errors="*{numberOfPieces}"></div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group flex-1">
+          <label>Difficulty</label>
+          <select th:field="*{difficulty}" class="form-control"
+                  th:classappend="${#fields.hasErrors('difficulty')} ? 'is-invalid'">
+            <option value="">-- Select Difficulty --</option>
+            <option th:each="d : ${difficulties}" th:value="${d}" th:text="${d}"></option>
+          </select>
+          <div class="field-error" th:if="${#fields.hasErrors('difficulty')}" th:errors="*{difficulty}"></div>
+        </div>
+        <div class="form-group flex-1">
+          <label>Category</label>
+          <select th:field="*{category}" class="form-control"
+                  th:classappend="${#fields.hasErrors('category')} ? 'is-invalid'">
+            <option value="">-- Select Category --</option>
+            <option th:each="c : ${categories}" th:value="${c}"
+                    th:text="${#strings.replace(c.name(), '_', ' ')}"></option>
+          </select>
+          <div class="field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group flex-1">
+          <label>Price</label>
+          <input type="number" th:field="*{price}" class="form-control" step="0.01" min="0.01"
+                 th:classappend="${#fields.hasErrors('price')} ? 'is-invalid'"/>
+          <div class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Short Description</label>
+        <input type="text" th:field="*{shortDescription}" class="form-control" maxlength="500"
+               th:classappend="${#fields.hasErrors('shortDescription')} ? 'is-invalid'"/>
+        <div class="field-error" th:if="${#fields.hasErrors('shortDescription')}" th:errors="*{shortDescription}"></div>
+      </div>
+
+      <div class="form-group">
+        <label>Long Description</label>
+        <textarea th:field="*{longDescription}" class="form-control" rows="5" maxlength="4000"
+                  th:classappend="${#fields.hasErrors('longDescription')} ? 'is-invalid'"></textarea>
+        <div class="field-error" th:if="${#fields.hasErrors('longDescription')}" th:errors="*{longDescription}"></div>
+      </div>
+
+      <div class="form-row">
+        <button type="submit" class="btn btn-primary"
+                th:text="${product != null} ? 'Save Changes' : 'Create Product'">Submit</button>
+        <a th:if="${product != null}" th:href="@{/products/{id}(id=${product.id})}" class="btn btn-outline">Cancel</a>
+        <a th:if="${product == null}" th:href="@{/products}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>&copy; 2026 Gearwood Puzzle Store</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>My Account – Gearwood</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container page-top">
+  <div th:replace="~{fragments/navbar :: flash}"></div>
+  <h2>My Account</h2>
+
+  <div class="account-layout">
+    <div class="account-card">
+      <h3>Profile Information</h3>
+      <p><strong>First Name:</strong> <span th:text="${user.firstName}"></span></p>
+      <p><strong>Last Name:</strong> <span th:text="${user.lastName}"></span></p>
+      <p><strong>Email:</strong> <span th:text="${user.email}"></span></p>
+      <p><strong>Role:</strong> <span th:text="${user.role.name}"></span></p>
+    </div>
+
+    <div class="account-card">
+      <h3>Account Actions</h3>
+      <div class="account-actions">
+        <a th:href="@{/account/edit}" class="btn btn-primary btn-sm">Edit Profile</a>
+        <a th:href="@{/account/change-password}" class="btn btn-primary btn-sm">Change Password</a>
+        <a th:href="@{/cart}" class="btn btn-primary btn-sm">View Cart</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="account-card mt-md">
+    <h3>Order History</h3>
+    <div th:if="${recentOrders.isEmpty()}" class="no-results">
+      <p>No orders yet. <a th:href="@{/products}">Start shopping!</a></p>
+    </div>
+    <div th:each="order : ${recentOrders}" class="order-summary-row">
+      <div>
+        <strong>Order #</strong> <span th:text="${order.orderNumber}"></span>
+      </div>
+      <div>
+        <span>Status: <span th:text="${order.status}"></span></span>
+      </div>
+      <div>
+        <span th:text="${#temporals.format(order.orderDateTime, 'MMM d, yyyy')}"></span>
+      </div>
+      <div>
+        <strong th:text="'$' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}"></strong>
+      </div>
+      <div>
+        <a th:href="@{/account/orders/{num}(num=${order.orderNumber})}" class="btn btn-sm btn-outline">View Details</a>
+      </div>
+    </div>
+    <div th:if="${!recentOrders.isEmpty()}">
+      <a th:href="@{/account/orders}" class="btn btn-outline mt-md">View All Orders</a>
+    </div>
+  </div>
+</div>
+
+
+
+<footer class="footer">
+  <p>&copy; 2026 Gearwood Puzzle Store</p>
+</footer>
+</body>
+</html>

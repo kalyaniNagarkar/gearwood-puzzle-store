@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Order History – Gearwood</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container page-top">
+  <div class="page-header-row">
+    <h2>Order History</h2>
+    <a th:href="@{/account}" class="btn btn-outline btn-sm">Back to Account</a>
+  </div>
+
+  <div th:if="${orders.isEmpty()}" class="empty-cart">
+    <p>You haven't placed any orders yet. <a th:href="@{/products}">Start shopping!</a></p>
+  </div>
+
+  <div th:if="${!orders.isEmpty()}" class="order-history-table">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Order #</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Total</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="order : ${orders}">
+          <td th:text="${order.orderNumber}"></td>
+          <td th:text="${#temporals.format(order.orderDateTime, 'MMM d, yyyy h:mm a')}"></td>
+          <td><span class="order-status" th:text="${order.status}"></span></td>
+          <td th:text="'$' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}"></td>
+          <td><a th:href="@{/account/orders/{num}(num=${order.orderNumber})}" class="btn btn-sm btn-outline">Details</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>&copy; 2026 Gearwood Puzzle Store</p>
+</footer>
+</body>
+</html>
